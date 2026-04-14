@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111213">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="FitTracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon-120.png">
+<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+<title>FitTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#111213;
+  --card:#1c1e20;
+  --card2:#242628;
+  --border:#2e3134;
+  --text:#ffffff;
+  --text2:#8a9099;
+  --text3:#5a6068;
+  --green:#3ddc84;
+  --green-bg:rgba(61,220,132,0.12);
+  --green-border:rgba(61,220,132,0.25);
+  --amber:#f5c842;
+  --blue:#4fa3e8;
+  --red:#e85050;
+  --radius:16px;
+  --radius-sm:10px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --font:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ── Screens ── */
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+
+/* ── Shared nav header ── */
+.nav-header{
+  display:flex;align-items:center;gap:12px;
+  padding:calc(16px + var(--safe-top)) 20px 14px;
+  position:sticky;top:0;background:var(--bg);z-index:50;
+}
+.nav-back{width:36px;height:36px;background:var(--card);border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.nav-back svg{width:18px;height:18px;stroke:var(--text);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nav-title{font-size:18px;font-weight:700;flex:1}
+.nav-action{padding:7px 14px;background:transparent;border:1px solid var(--border);border-radius:20px;color:var(--text2);font-family:var(--font);font-size:12px;cursor:pointer;transition:all 0.15s}
+.nav-action:hover{color:var(--text);border-color:var(--text2)}
+
+/* ── Scroll content ── */
+.scroll-content{flex:1;overflow-y:auto;padding:0 16px calc(24px + var(--safe-bottom))}
+
+/* ── Home / Projects ── */
+.home-header{padding:calc(20px + var(--safe-top)) 20px 8px;display:flex;align-items:center;justify-content:space-between}
+.home-logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:34px;height:34px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.logo-mark svg{width:18px;height:18px;stroke:#000;stroke-width:2.5;fill:none;stroke-linecap:round}
+.logo-name{font-size:17px;font-weight:700}
+.icon-btn{width:36px;height:36px;background:var(--card);border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2)}
+.icon-btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+
+.section-title{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:0.5px;text-transform:uppercase;padding:14px 20px 8px}
+
+/* Project cards */
+.proj-card{background:var(--card);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:background 0.15s;display:flex;align-items:center;gap:14px}
+.proj-card:active{background:var(--card2)}
+.proj-emoji{width:46px;height:46px;background:var(--card2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.proj-info{flex:1;min-width:0}
+.proj-name{font-size:15px;font-weight:600}
+.proj-meta{font-size:12px;color:var(--text2);margin-top:3px}
+.proj-prog-track{height:3px;background:var(--card2);border-radius:2px;margin-top:8px;overflow:hidden}
+.proj-prog-fill{height:100%;border-radius:2px;background:var(--green);transition:width 0.4s}
+.proj-edit-btn{padding:6px 10px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text3);font-size:11px;font-family:var(--font);cursor:pointer;flex-shrink:0;transition:all 0.15s}
+.proj-edit-btn:active{color:var(--text);border-color:var(--text2)}
+.add-plan-btn{width:100%;padding:16px;background:transparent;border:1px dashed var(--border);border-radius:var(--radius);color:var(--text2);font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;transition:all 0.2s}
+.add-plan-btn:active{border-color:var(--green);color:var(--green)}
+
+/* ── Week List screen ── */
+.week-screen-top{padding:0 20px 16px}
+.overall-card{background:var(--card);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+.oc-label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:8px}
+.oc-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.oc-val{font-size:26px;font-weight:700}
+.oc-pct{font-size:14px;color:var(--text2)}
+.prog-bar{height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+.prog-bar-fill{height:100%;border-radius:3px;background:var(--green);transition:width 0.4s}
+.stats-row{display:flex;gap:10px;margin-bottom:16px}
+.stat-card{flex:1;background:var(--card);border-radius:var(--radius-sm);padding:14px 14px 12px}
+.stat-val{font-size:28px;font-weight:700;color:var(--green);line-height:1}
+.stat-lbl{font-size:12px;color:var(--text2);margin-top:5px}
+
+/* Week list */
+.week-phase-label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:0.5px;text-transform:uppercase;margin:16px 0 8px;padding-left:2px}
+.week-item{background:var(--card);border-radius:var(--radius-sm);padding:13px 16px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:background 0.15s}
+.week-item:active{background:var(--card2)}
+.week-item.current-week{border:1.5px solid var(--green-border)}
+.week-num{width:38px;height:38px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:var(--text2)}
+.week-num.done{background:var(--green-bg);color:var(--green)}
+.week-num.cur{background:var(--green);color:#000}
+.week-info{flex:1}
+.week-item-name{font-size:14px;font-weight:600}
+.week-item-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.week-item-bar{height:3px;background:var(--card2);border-radius:2px;margin-top:7px;overflow:hidden}
+.week-item-fill{height:100%;border-radius:2px;background:var(--green);transition:width 0.3s}
+.week-item-pct{font-size:12px;font-weight:600;color:var(--text2);flex-shrink:0;width:32px;text-align:right}
+
+/* ── Day List screen ── */
+.day-screen-top{padding:0 20px 12px}
+.week-prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.week-prog-label{font-size:12px;color:var(--text2)}
+.week-prog-pct{font-size:12px;font-weight:600;color:var(--text)}
+
+.day-card{background:var(--card);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:background 0.15s}
+.day-card:active{background:var(--card2)}
+.day-card.completed{border:1.5px solid var(--green-border)}
+.day-circle{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all 0.2s}
+.day-circle.done{background:var(--green);border-color:var(--green)}
+.day-circle.done svg{stroke:#000}
+.day-circle svg{width:18px;height:18px;stroke:var(--text2);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.day-info{flex:1}
+.day-name{font-size:16px;font-weight:700}
+.day-sub{font-size:13px;color:var(--text2);margin-top:2px}
+.day-prog-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.day-prog-bar{flex:1;height:3px;background:var(--card2);border-radius:2px;overflow:hidden}
+.day-prog-fill{height:100%;border-radius:2px;background:var(--green)}
+.day-prog-txt{font-size:11px;color:var(--text2);white-space:nowrap}
+.start-day-btn{padding:9px 16px;background:var(--green);border:none;border-radius:22px;color:#000;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:opacity 0.15s}
+.start-day-btn:active{opacity:0.8}
+
+.extra-card{background:var(--card);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:8px}
+.extra-title{font-size:14px;font-weight:600;color:var(--green);margin-bottom:4px}
+.extra-text{font-size:13px;color:var(--text2);line-height:1.5}
+
+/* ── Workout screen ── */
+.workout-timer-bar{
+  padding:12px 20px;
+  background:var(--card);
+  display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;z-index:50;
+}
+.workout-timer-prog{flex:1}
+.workout-timer-label{font-size:11px;color:var(--text2);margin-bottom:5px;display:flex;justify-content:space-between}
+.wt-time{font-size:26px;font-weight:700;letter-spacing:-0.5px;display:flex;align-items:center;gap:8px}
+.wt-time-icon{width:32px;height:32px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.wt-time-icon svg{width:14px;height:14px;fill:#000}
+.finish-btn{padding:10px 16px;background:var(--green);border:none;border-radius:22px;color:#000;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:opacity 0.15s}
+.finish-btn:active{opacity:0.8}
+
+/* Exercise rows in workout */
+.ex-workout-row{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.ex-w-header{display:flex;align-items:center;gap:12px}
+.ex-icon-circle{width:52px;height:52px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ex-icon-circle svg{width:36px;height:36px}
+.ex-w-info{flex:1}
+.ex-w-name{font-size:15px;font-weight:600;line-height:1.3}
+.ex-w-sets{font-size:13px;color:var(--text2);margin-top:3px}
+.ex-w-check{width:36px;height:36px;border-radius:10px;border:2px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all 0.2s}
+.ex-w-check.done{background:var(--green);border-color:var(--green)}
+.ex-w-check svg{width:16px;height:16px;stroke:var(--text2);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ex-w-check.done svg{stroke:#000}
+
+/* Series weights */
+.ex-series-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.series-cell{background:var(--card2);border-radius:8px;padding:7px 8px;text-align:center}
+.series-cell-label{font-size:10px;color:var(--text3);margin-bottom:4px}
+.series-weight-input{width:100%;background:transparent;border:none;color:var(--text);font-family:var(--font);font-size:16px;font-weight:600;text-align:center;outline:none;padding:0}
+.series-weight-input::placeholder{color:var(--text3);font-weight:400;font-size:14px}
+.series-cell-unit{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* Serie done button */
+.serie-done-btn{width:100%;margin-top:10px;padding:10px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text2);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s}
+.serie-done-btn:active,.serie-done-btn.done-state{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+
+/* Hold timer in workout */
+.hold-row{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.hold-timer-btn{flex:1;padding:10px;background:rgba(245,200,66,0.12);border:1px solid rgba(245,200,66,0.25);border-radius:10px;color:var(--amber);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.hold-info-btn{width:36px;height:36px;background:var(--card2);border:none;border-radius:8px;color:var(--text2);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* Rest overlay */
+.rest-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px}
+.rest-overlay.visible{display:flex}
+.rest-title{font-size:14px;font-weight:600;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:24px}
+.rest-ring{position:relative;width:180px;height:180px;margin-bottom:24px}
+.rest-ring svg{transform:rotate(-90deg)}
+.rest-ring .rtrack{fill:none;stroke:var(--card2);stroke-width:8}
+.rest-ring .rprog{fill:none;stroke:var(--green);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 0.5s linear}
+.rest-ring .rprog.low{stroke:var(--red)}
+.rest-ring-time{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:52px;font-weight:700;letter-spacing:-2px}
+.rest-presets{display:flex;gap:10px;margin-bottom:24px}
+.rest-preset-btn{flex:1;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text2);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:all 0.15s}
+.rest-preset-btn.active,.rest-preset-btn:active{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+.rest-btns{display:flex;gap:10px;width:100%}
+.rest-btn{flex:1;padding:13px;border-radius:12px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;text-align:center;transition:all 0.15s}
+.rest-btn.primary{background:var(--green);border:none;color:#000}
+.rest-btn.primary:active{opacity:0.85}
+.rest-btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--text2)}
+
+/* Hold modal */
+.hold-modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px}
+.hold-modal.visible{display:flex}
+.hold-ex-name{font-size:18px;font-weight:700;margin-bottom:4px;text-align:center}
+.hold-ex-sub{font-size:13px;color:var(--text2);margin-bottom:24px;text-align:center}
+.hold-ring{position:relative;width:170px;height:170px;margin-bottom:20px}
+.hold-ring svg{transform:rotate(-90deg);width:170px;height:170px}
+.hold-ring .htrack{fill:none;stroke:var(--card2);stroke-width:8}
+.hold-ring .hprog{fill:none;stroke:var(--amber);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 0.1s linear}
+.hold-ring .hprog.done{stroke:var(--green)}
+.hold-ring-time{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:48px;font-weight:700;letter-spacing:-2px}
+.hold-status{font-size:13px;color:var(--text2);margin-bottom:20px;text-align:center}
+.hold-btns-row{display:flex;gap:10px;width:100%}
+
+/* Info modal */
+.info-modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.info-modal.visible{display:flex}
+.info-sheet{background:var(--card);border-radius:24px 24px 0 0;padding:20px 20px calc(20px + var(--safe-bottom));width:100%;max-height:80vh;overflow-y:auto}
+.info-sheet-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px}
+.info-sheet-name{font-size:18px;font-weight:700;margin-bottom:4px}
+.info-muscle-chip{display:inline-block;background:rgba(167,139,250,0.15);border:1px solid rgba(167,139,250,0.3);color:#a78bfa;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:14px}
+.info-desc{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:14px}
+.info-steps-label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px}
+.info-step{display:flex;gap:10px;margin-bottom:9px;font-size:13px;line-height:1.5}
+.info-step-num{width:22px;height:22px;background:var(--card2);border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--text2)}
+.info-tip{background:rgba(79,163,232,0.1);border:1px solid rgba(79,163,232,0.2);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--blue);line-height:1.6;margin-top:12px}
+.info-tip strong{color:#7bc4f7}
+.info-yt-btn{display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px 14px;background:rgba(232,80,80,0.1);border:1px solid rgba(232,80,80,0.2);border-radius:10px;color:#f87171;font-size:13px;font-weight:500;text-decoration:none;transition:all 0.15s}
+.info-yt-btn svg{width:16px;height:16px;fill:currentColor;flex-shrink:0}
+
+/* New/Edit modals */
+.bottom-sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;display:none;align-items:flex-end;justify-content:center}
+.bottom-sheet-overlay.visible{display:flex}
+.bottom-sheet{background:var(--card);border-radius:24px 24px 0 0;padding:20px 20px calc(20px + var(--safe-bottom));width:100%;max-height:90vh;overflow-y:auto}
+.bs-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.bs-title{font-size:17px;font-weight:700;margin-bottom:18px}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block;letter-spacing:0.3px}
+.form-group{margin-bottom:14px}
+.form-input{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:var(--font);font-size:15px;transition:border-color 0.15s;-webkit-appearance:none}
+.form-input:focus{outline:none;border-color:rgba(61,220,132,0.4)}
+select.form-input{cursor:pointer}
+.emoji-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.emoji-opt{font-size:24px;padding:6px;border-radius:10px;border:2px solid transparent;cursor:pointer;transition:all 0.15s}
+.emoji-opt.selected{border-color:var(--green);background:var(--green-bg)}
+.template-info{background:var(--card2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:14px}
+.template-info strong{color:var(--text)}
+.bs-footer{display:flex;gap:8px;padding-top:6px}
+.bs-btn{flex:1;padding:14px;border-radius:12px;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;text-align:center;border:none;transition:all 0.15s}
+.bs-btn.primary{background:var(--green);color:#000}
+.bs-btn.primary:active{opacity:0.85}
+.bs-btn.primary:disabled{opacity:0.4;cursor:not-allowed}
+.bs-btn.secondary{background:var(--card2);color:var(--text2)}
+.bs-btn.secondary:active{opacity:0.7}
+
+/* Edit plan sheet */
+.ep-week-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ep-wna{width:36px;height:36px;background:var(--card2);border:none;border-radius:8px;color:var(--text2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ep-wna:disabled{opacity:0.3}
+.ep-week-lbl{flex:1;text-align:center;font-size:14px;font-weight:600}
+.ep-day{background:var(--card2);border-radius:10px;padding:12px;margin-bottom:10px}
+.ep-day-header{display:flex;gap:7px;margin-bottom:8px;align-items:center}
+.ep-day-remove{width:30px;height:30px;background:rgba(232,80,80,0.12);border:none;border-radius:7px;color:#f87171;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ep-ex-row{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+.ep-ex-remove{width:26px;height:26px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ep-add-btn{width:100%;padding:8px;background:transparent;border:1px dashed var(--border);border-radius:8px;color:var(--text2);font-family:var(--font);font-size:12px;cursor:pointer}
+.ep-add-day-btn{width:100%;padding:12px;background:transparent;border:1px dashed var(--border);border-radius:10px;color:var(--text2);font-family:var(--font);font-size:13px;cursor:pointer;margin-top:4px}
+
+/* Dashboard tab */
+.dash-tabs{display:flex;background:var(--card);border-radius:12px;padding:4px;gap:2px;margin:0 20px 16px}
+.dash-tab{flex:1;padding:9px;background:transparent;border:none;border-radius:9px;color:var(--text2);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.dash-tab.active{background:var(--card2);color:var(--text)}
+.dash-section{padding:0 20px;margin-bottom:24px}
+.dash-section-title{font-size:14px;font-weight:700;margin-bottom:12px}
+.dash-stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.dash-stat{background:var(--card);border-radius:12px;padding:14px 12px}
+.dash-stat-val{font-size:24px;font-weight:700;line-height:1}
+.dash-stat-lbl{font-size:11px;color:var(--text2);margin-top:4px}
+.activity-grid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+.act-cell{aspect-ratio:1;border-radius:4px;background:var(--card);cursor:pointer;transition:all 0.2s}
+.act-cell.done{background:var(--green)}
+.act-cell.active{background:var(--green);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--green)}
+.act-cell.partial{background:#1e6b45}
+.act-labels{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:4px}
+.act-lbl{font-size:8px;color:var(--text3);text-align:center}
+.goal-card{background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.goal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.goal-name{font-size:13px;font-weight:600}
+.goal-val{font-size:12px;color:var(--text2)}
+.goal-bar{height:5px;background:var(--card2);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.goal-bar-fill{height:100%;border-radius:3px;transition:width 0.4s}
+.goal-edit-row{display:flex;align-items:center;gap:8px}
+.goal-input{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-family:var(--font);font-size:13px;width:70px;text-align:center;-webkit-appearance:none}
+.goal-input:focus{outline:none;border-color:var(--green-border)}
+.goal-save-btn{padding:7px 12px;background:var(--green-bg);border:1px solid var(--green-border);border-radius:8px;color:var(--green);font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer}
+.goal-note{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:var(--font);font-size:13px;resize:none;height:70px;line-height:1.5}
+.goal-note:focus{outline:none;border-color:var(--green-border)}
+
+/* Settings */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-label{font-size:14px;font-weight:500}
+.setting-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.danger-btn{padding:8px 14px;background:rgba(232,80,80,0.12);border:1px solid rgba(232,80,80,0.2);border-radius:8px;color:#f87171;font-size:13px;font-weight:500;cursor:pointer}
+
+@media(min-width:600px){
+  .screen{max-width:430px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HOME SCREEN ══ -->
+<div id="s-home" class="screen active">
+  <div class="home-header">
+    <div class="home-logo">
+      <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0012 0V4"/><line x1="4" y1="20" x2="20" y2="20"/></svg></div>
+      <span class="logo-name">FitTracker</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="icon-btn" onclick="showDashboard()" title="Dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openSettings()" title="Nastavení">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-content" style="padding-top:4px">
+    <div class="section-title">Moje plány</div>
+    <div id="projects-list" style="padding:0 16px"></div>
+    <div style="padding:0 16px">
+      <button class="add-plan-btn" onclick="openNewProject()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Přidat nový plán
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WEEK LIST SCREEN ══ -->
+<div id="s-weeks" class="screen">
+  <div class="nav-header">
+    <button class="nav-back" onclick="goTo('s-home')"><svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg></button>
+    <span class="nav-title" id="weeks-screen-title"></span>
+    <button class="nav-action" onclick="openEditPlan(currentProjId)">Upravit</button>
+  </div>
+  <div class="week-screen-top" id="week-screen-top"></div>
+  <div class="scroll-content" style="padding-top:0" id="weeks-list"></div>
+</div>
+
+<!-- ══ DAY LIST SCREEN ══ -->
+<div id="s-days" class="screen">
+  <div class="nav-header">
+    <button class="nav-back" onclick="goTo('s-weeks')"><svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg></button>
+    <span class="nav-title" id="days-screen-title"></span>
+  </div>
+  <div class="day-screen-top" id="day-screen-top"></div>
+  <div class="scroll-content" style="padding-top:0">
+    <div id="days-list"></div>
+    <div id="extras-list"></div>
+  </div>
+</div>
+
+<!-- ══ WORKOUT SCREEN ══ -->
+<div id="s-workout" class="screen">
+  <div class="nav-header" style="padding-bottom:10px">
+    <button class="nav-back" onclick="goTo('s-days');stopWorkoutTimer()"><svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg></button>
+    <span class="nav-title" id="workout-screen-title"></span>
+  </div>
+  <div class="workout-timer-bar">
+    <div class="workout-timer-prog">
+      <div class="workout-timer-label">
+        <span>Postup tréninku</span>
+        <span id="workout-pct">0%</span>
+      </div>
+      <div class="prog-bar"><div class="prog-bar-fill" id="workout-prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="wt-time">
+      <div class="wt-time-icon" onclick="toggleWorkoutTimer()" id="wt-pause-btn">
+        <svg id="wt-pause-icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </div>
+      <span id="wt-time-display">00:00:00</span>
+    </div>
+    <button class="finish-btn" onclick="finishWorkout()">Dokončit trénink</button>
+  </div>
+  <div class="scroll-content" style="padding-top:12px" id="workout-exercises"></div>
+</div>
+
+<!-- ══ DASHBOARD SCREEN ══ -->
+<div id="s-dashboard" class="screen">
+  <div class="nav-header">
+    <button class="nav-back" onclick="goTo('s-home')"><svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg></button>
+    <span class="nav-title">Dashboard</span>
+  </div>
+  <div class="dash-tabs">
+    <button class="dash-tab active" id="dt-overview" onclick="setDashTab('overview')">Přehled</button>
+    <button class="dash-tab" id="dt-goals" onclick="setDashTab('goals')">Cíle</button>
+  </div>
+  <div class="scroll-content" style="padding-top:0" id="dashboard-content"></div>
+</div>
+
+<!-- ══ SETTINGS SCREEN ══ -->
+<div id="s-settings" class="screen">
+  <div class="nav-header">
+    <button class="nav-back" onclick="goTo('s-home')"><svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg></button>
+    <span class="nav-title">Nastavení</span>
+  </div>
+  <div class="scroll-content">
+    <div style="padding:0 4px">
+      <div class="setting-row">
+        <div><div class="setting-label">Smazat všechna data</div><div class="setting-sub">Odstraní všechny plány, váhy a pokrok</div></div>
+        <button class="danger-btn" onclick="clearAllData()">Smazat vše</button>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Verze</div><div class="setting-sub">FitTracker 2.0 · On-device</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REST OVERLAY ══ -->
+<div class="rest-overlay" id="rest-overlay">
+  <div class="rest-title">Odpočinek</div>
+  <div class="rest-ring">
+    <svg viewBox="0 0 180 180" width="180" height="180">
+      <circle class="rtrack" cx="90" cy="90" r="78"/>
+      <circle class="rprog" id="rest-arc" cx="90" cy="90" r="78" stroke-dasharray="490.09" stroke-dashoffset="0"/>
+    </svg>
+    <div class="rest-ring-time" id="rest-display">1:30</div>
+  </div>
+  <div class="rest-presets">
+    <button class="rest-preset-btn" onclick="setRestDur(60)">60s</button>
+    <button class="rest-preset-btn active" onclick="setRestDur(90)">90s</button>
+    <button class="rest-preset-btn" onclick="setRestDur(120)">2 min</button>
+    <button class="rest-preset-btn" onclick="setRestDur(180)">3 min</button>
+  </div>
+  <div class="rest-btns">
+    <button class="rest-btn primary" id="rest-play-btn" onclick="toggleRest()">▶ Start</button>
+    <button class="rest-btn secondary" onclick="closeRest()">Zavřít</button>
+  </div>
+</div>
+
+<!-- ══ HOLD MODAL ══ -->
+<div class="hold-modal" id="hold-modal">
+  <div class="hold-ex-name" id="hold-ex-name"></div>
+  <div class="hold-ex-sub" id="hold-ex-sub"></div>
+  <div class="hold-ring">
+    <svg viewBox="0 0 170 170">
+      <circle class="htrack" cx="85" cy="85" r="73"/>
+      <circle class="hprog" id="hold-arc" cx="85" cy="85" r="73" stroke-dasharray="458.67" stroke-dashoffset="0"/>
+    </svg>
+    <div class="hold-ring-time" id="hold-time">30</div>
+  </div>
+  <div class="hold-status" id="hold-status">Stiskni start a drž pozici</div>
+  <div class="hold-btns-row">
+    <button class="rest-btn primary" id="hold-play-btn" onclick="toggleHold()">▶ Start</button>
+    <button class="rest-btn secondary" onclick="closeHold()">Zavřít</button>
+  </div>
+</div>
+
+<!-- ══ INFO SHEET ══ -->
+<div class="info-modal" id="info-modal" onclick="closeInfo(event)">
+  <div class="info-sheet" onclick="event.stopPropagation()">
+    <div class="info-sheet-handle"></div>
+    <div class="info-sheet-name" id="info-name"></div>
+    <div class="info-muscle-chip" id="info-muscle"></div>
+    <p class="info-desc" id="info-desc"></p>
+    <div class="info-steps-label">Jak na to</div>
+    <div id="info-steps"></div>
+    <div class="info-tip" id="info-tip"></div>
+    <a class="info-yt-btn" id="info-video" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M19.59 7s-.18-1.26-.74-1.81c-.71-.74-1.5-.74-1.86-.79C14.7 4.29 12 4.29 12 4.29s-2.7 0-5 .11c-.37.05-1.16.05-1.87.79C4.59 5.74 4.41 7 4.41 7S4.24 8.47 4.24 9.94v1.38c0 1.46.17 2.93.17 2.93s.18 1.26.74 1.82c.71.74 1.64.71 2.06.79C8.47 16.94 12 17 12 17s2.7 0 5-.11c.37-.05 1.15-.06 1.86-.79.56-.56.74-1.82.74-1.82s.17-1.47.17-2.93V9.94C19.76 8.47 19.59 7 19.59 7zm-11 5.96V8.78l5.03 2.59-5.03 2.59z"/></svg>
+      Ukázka na YouTube
+    </a>
+  </div>
+</div>
+
+<!-- ══ NEW PROJECT SHEET ══ -->
+<div class="bottom-sheet-overlay" id="bs-new-project" onclick="closeNewProject(event)">
+  <div class="bottom-sheet" onclick="event.stopPropagation()">
+    <div class="bs-handle"></div>
+    <div class="bs-title">Nový cvičební plán</div>
+    <div class="form-group"><label class="form-label">Název plánu</label><input class="form-input" id="proj-name-input" placeholder="např. Silový plán 2025" maxlength="60" oninput="document.getElementById('create-proj-btn').disabled=!this.value.trim()"></div>
+    <div class="form-group">
+      <label class="form-label">Ikona</label>
+      <div class="emoji-row" id="emoji-picker">
+        <span class="emoji-opt selected" onclick="selectEmoji(this)">💪</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)">🏋️</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)">🏃</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)">🚴</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)">🧘</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)">⚡</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)">🔥</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)">🎯</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <div class="form-group" style="flex:1"><label class="form-label">Počet týdnů</label><input class="form-input" id="proj-weeks-input" type="number" min="1" max="52" value="16"></div>
+      <div class="form-group" style="flex:1"><label class="form-label">Šablona</label><select class="form-input" id="proj-template"><option value="default">Výchozí 3-fázový</option><option value="empty">Prázdný</option></select></div>
+    </div>
+    <div class="template-info"><strong>Výchozí</strong> – předvyplněný silový plán (4–16 týdnů, 3 fáze). <strong>Prázdný</strong> – vyplníš cviky sám v editoru.</div>
+    <div class="bs-footer">
+      <button class="bs-btn secondary" onclick="closeNewProject()">Zrušit</button>
+      <button class="bs-btn primary" id="create-proj-btn" onclick="createProject()" disabled>Vytvořit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EDIT PLAN SHEET ══ -->
+<div class="bottom-sheet-overlay" id="bs-edit-plan" onclick="closeEditPlan(event)">
+  <div class="bottom-sheet" onclick="event.stopPropagation()">
+    <div class="bs-handle"></div>
+    <div class="bs-title" id="edit-plan-title">Upravit plán</div>
+    <div class="ep-week-nav">
+      <button class="ep-wna" id="ep-prev" onclick="epNavWeek(-1)">&#8592;</button>
+      <span class="ep-week-lbl" id="ep-week-label"></span>
+      <button class="ep-wna" id="ep-next" onclick="epNavWeek(1)">&#8594;</button>
+    </div>
+    <div class="form-group"><label class="form-label">Název fáze</label><input class="form-input" id="ep-phase-name" placeholder="např. Budování síly"></div>
+    <div id="ep-days-container" style="max-height:40vh;overflow-y:auto"></div>
+    <button class="ep-add-day-btn" onclick="epAddDay()">+ Přidat tréninkový den</button>
+    <div class="bs-footer" style="margin-top:12px">
+      <button class="bs-btn secondary" onclick="closeEditPlan()">Zavřít</button>
+      <button class="bs-btn primary" onclick="saveEditPlan()">Uložit týden</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ICONS = {
+  "squat": `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="8" r="5" fill="#3ddc84"/><line x1="24" y1="13" x2="24" y2="28" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="20" x2="14" y2="26" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="20" x2="34" y2="26" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="28" x2="16" y2="40" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="28" x2="32" y2="40" stroke="#3ddc84" stroke-width="2.5"/></svg>`,
+  "pushup": `<svg viewBox="0 0 48 48" fill="none"><circle cx="38" cy="10" r="5" fill="#3ddc84"/><line x1="33" y1="13" x2="20" y2="22" stroke="#3ddc84" stroke-width="2.5"/><line x1="20" y1="22" x2="10" y2="22" stroke="#3ddc84" stroke-width="2.5"/><line x1="20" y1="22" x2="14" y2="36" stroke="#3ddc84" stroke-width="2.5"/><line x1="20" y1="22" x2="26" y2="36" stroke="#3ddc84" stroke-width="2.5"/><line x1="33" y1="13" x2="40" y2="22" stroke="#3ddc84" stroke-width="2.5"/></svg>`,
+  "deadlift": `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="6" r="5" fill="#3ddc84"/><line x1="24" y1="11" x2="24" y2="26" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="16" x2="12" y2="22" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="16" x2="36" y2="22" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="26" x2="18" y2="40" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="26" x2="30" y2="40" stroke="#3ddc84" stroke-width="2.5"/><line x1="10" y1="38" x2="38" y2="38" stroke="#3ddc84" stroke-width="2.5"/></svg>`,
+  "pullup": `<svg viewBox="0 0 48 48" fill="none"><line x1="6" y1="6" x2="42" y2="6" stroke="#3ddc84" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="16" r="5" fill="#3ddc84"/><line x1="24" y1="21" x2="24" y2="32" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="25" x2="14" y2="30" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="25" x2="34" y2="30" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="32" x2="18" y2="44" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="32" x2="30" y2="44" stroke="#3ddc84" stroke-width="2.5"/><line x1="18" y1="9" x2="18" y2="21" stroke="#3ddc84" stroke-width="2"/><line x1="30" y1="9" x2="30" y2="21" stroke="#3ddc84" stroke-width="2"/></svg>`,
+  "press": `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="10" r="5" fill="#3ddc84"/><line x1="24" y1="15" x2="24" y2="30" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="18" x2="10" y2="12" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="18" x2="38" y2="12" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="30" x2="17" y2="42" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="30" x2="31" y2="42" stroke="#3ddc84" stroke-width="2.5"/><line x1="6" y1="12" x2="10" y2="12" stroke="#3ddc84" stroke-width="3" stroke-linecap="round"/><line x1="38" y1="12" x2="42" y2="12" stroke="#3ddc84" stroke-width="3" stroke-linecap="round"/></svg>`,
+  "row": `<svg viewBox="0 0 48 48" fill="none"><circle cx="36" cy="8" r="5" fill="#3ddc84"/><line x1="32" y1="11" x2="22" y2="22" stroke="#3ddc84" stroke-width="2.5"/><line x1="22" y1="22" x2="8" y2="18" stroke="#3ddc84" stroke-width="2.5"/><line x1="22" y1="22" x2="22" y2="34" stroke="#3ddc84" stroke-width="2.5"/><line x1="22" y1="28" x2="32" y2="34" stroke="#3ddc84" stroke-width="2.5"/><line x1="22" y1="34" x2="14" y2="44" stroke="#3ddc84" stroke-width="2.5"/><line x1="4" y1="18" x2="8" y2="18" stroke="#3ddc84" stroke-width="3" stroke-linecap="round"/></svg>`,
+  "lunge": `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="6" r="5" fill="#3ddc84"/><line x1="24" y1="11" x2="24" y2="24" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="16" x2="14" y2="21" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="16" x2="34" y2="21" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="24" x2="14" y2="38" stroke="#3ddc84" stroke-width="2.5"/><line x1="14" y1="38" x2="6" y2="44" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="24" x2="34" y2="32" stroke="#3ddc84" stroke-width="2.5"/><line x1="34" y1="32" x2="34" y2="44" stroke="#3ddc84" stroke-width="2.5"/></svg>`,
+  "plank": `<svg viewBox="0 0 48 48" fill="none"><circle cx="40" cy="14" r="5" fill="#3ddc84"/><line x1="35" y1="16" x2="8" y2="28" stroke="#3ddc84" stroke-width="2.5"/><line x1="8" y1="28" x2="8" y2="40" stroke="#3ddc84" stroke-width="2.5"/><line x1="22" y1="22" x2="22" y2="34" stroke="#3ddc84" stroke-width="2.5"/></svg>`,
+  "hipthrust": `<svg viewBox="0 0 48 48" fill="none"><circle cx="10" cy="16" r="5" fill="#3ddc84"/><line x1="14" y1="18" x2="28" y2="18" stroke="#3ddc84" stroke-width="2.5"/><line x1="28" y1="18" x2="34" y2="10" stroke="#3ddc84" stroke-width="2.5"/><line x1="28" y1="18" x2="36" y2="26" stroke="#3ddc84" stroke-width="2.5"/><line x1="36" y1="26" x2="28" y2="38" stroke="#3ddc84" stroke-width="2.5"/><line x1="36" y1="26" x2="44" y2="32" stroke="#3ddc84" stroke-width="2.5"/><line x1="6" y1="40" x2="44" y2="40" stroke="#3ddc84" stroke-width="2" stroke-dasharray="3 2"/></svg>`,
+  "curl": `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="8" r="5" fill="#3ddc84"/><line x1="24" y1="13" x2="24" y2="26" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="18" x2="14" y2="26" stroke="#3ddc84" stroke-width="2.5"/><path d="M14 26 Q8 30 12 36" stroke="#3ddc84" stroke-width="2.5" fill="none"/><line x1="24" y1="18" x2="34" y2="22" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="26" x2="17" y2="40" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="26" x2="31" y2="40" stroke="#3ddc84" stroke-width="2.5"/></svg>`,
+  "default": `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="8" r="5" fill="#3ddc84"/><line x1="24" y1="13" x2="24" y2="28" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="18" x2="14" y2="24" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="18" x2="34" y2="24" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="28" x2="17" y2="42" stroke="#3ddc84" stroke-width="2.5"/><line x1="24" y1="28" x2="31" y2="42" stroke="#3ddc84" stroke-width="2.5"/></svg>`,
+};
+
+function getExIcon(exName) {
+  const name = exName.toLowerCase();
+  for (const [key, iconType] of Object.entries(ICON_MAP)) {
+    if (name.includes(key)) return ICONS[iconType] || ICONS.default;
+  }
+  return ICONS.default;
+}
+
+const EX_INFO = {
+  "Dřep s vlastní vahou":{muscle:"Kvadricepsy, hýždě",desc:"Základní cvik pro rozvoj svalů dolní části těla.",steps:["Postav se na šířku ramen, špičky mírně ven.","Pomalu se sniž jako by ses chtěl posadit.","Kolena tlač ven – nepovolují dovnitř.","Záda rovná, hrudník vzpřímený.","Stoupni zpět do stoje."],tips:"Pata zůstává celou dobu na zemi.",video:"https://www.youtube.com/results?search_query=dřep+technika"},
+  "Bench press":{muscle:"Hrudník, triceps, ramena",desc:"Základní tlakový cvik pro horní část těla.",steps:["Lehni si na lavičku, chodidla pevně na zemi.","Uchop činku na šířku ramen.","Pomalu spusť osu na hrudník – lokte pod 45°.","Zatlač osu od hrudníku nahoru.","V horní poloze nepropínej lokty úplně."],tips:"Lopatky stáhni k sobě a drž přitisknuté k lavičce.",video:"https://www.youtube.com/results?search_query=bench+press+technika"},
+  "Bench press / kliky na vyvýšení":{muscle:"Hrudník, triceps",desc:"Kliky na vyvýšené podložce napodobují bench press.",steps:["Polož ruce na vyvýšenou plochu.","Tělo v přímé linii od hlavy po paty.","Pokrč lokty a sniž hrudník k podložce.","Zpět do výchozí polohy."],tips:"Čím výš podložka, tím snazší cvik.",video:"https://www.youtube.com/results?search_query=kliky+na+vyvýšení"},
+  "Přítahy TRX nebo posilovací gumy":{muscle:"Záda, biceps",desc:"Tahový cvik pro záda – alternativa k přítahům na hrazdě.",steps:["Uchop popruhy TRX, tělo natažené šikmo.","Přitáhni hrudník k rukám, lopatky k sobě.","Lokty podél těla.","Kontrolovaně vrať."],tips:"Čím více je tělo nakloněno, tím je cvik těžší.",video:"https://www.youtube.com/results?search_query=TRX+přítahy"},
+  "Rumunský mrtvý tah":{muscle:"Hamstringy, hýždě, záda",desc:"Vynikající cvik pro zadní řetězec těla.",steps:["Postav se s činkou před stehny.","Mírně pokrč kolena a drž je v poloze.","Předkloň trup (rovná záda!).","Cíti protažení v hamstrinzích.","Propni kyčle a vrať se do stoje."],tips:"Záda rovná po celou dobu. Pohyb z kyčlí, ne z kolen.",video:"https://www.youtube.com/results?search_query=rumunský+mrtvý+tah+technika"},
+  "Plank":{muscle:"Střed těla (core)",desc:"Statický cvik pro posílení středu těla.",steps:["Opři se o předloktí a špičky.","Tělo tvoří přímou linii.","Stáhni břicho a hýždě.","Drž polohu po celou dobu sady."],tips:"Dívej se do podlahy. Hlava je prodloužením páteře.",video:"https://www.youtube.com/results?search_query=plank+správná+technika",isHold:true,holdSeconds:35},
+  "Leg press":{muscle:"Kvadricepsy, hýždě",desc:"Strojový cvik pro dolní části těla.",steps:["Sedni do přístroje, chodidla na plošinu.","Uvolni zarážky.","Pokrč kolena do pravého úhlu.","Vytlač plošinu zpět."],tips:"Výše chodidla = více hýždě, níže = více kvadricepsy.",video:"https://www.youtube.com/results?search_query=leg+press+technika"},
+  "Tlak nad hlavu s jednoručkami":{muscle:"Ramena, triceps",desc:"Tlakový cvik pro deltový sval a triceps.",steps:["Jednoručky v úrovni ramen, dlaně vpřed.","Zatlač jednoručky nad hlavu.","Kontrolovaně spusť zpět.","Záda rovná."],tips:"Nestrkaj hlavu dopředu v horní poloze.",video:"https://www.youtube.com/results?search_query=overhead+press+jednoručky"},
+  "Stahování kladky":{muscle:"Záda (lat), biceps",desc:"Strojový tahový cvik pro záda.",steps:["Sedni, stehna pod opěrkou.","Uchop hrazdu na šířku ramen.","Tahem stáhni hrazdu k hrudníku.","Kontrolovaně vrať hrazdu nahoru."],tips:"Nepředkloň se příliš dozadu.",video:"https://www.youtube.com/results?search_query=stahování+kladky+technika"},
+  "Hip thrust":{muscle:"Hýždě, hamstringy",desc:"Nejefektivnější cvik pro hýžďové svaly.",steps:["Opři záda o lavičku, závaží na bocích.","Chodidla na šířku ramen.","Zatlač boky nahoru – stehna rovnoběžně se zemí.","Stáhni hýždě, drž 1 s.","Kontrolovaně spusť."],tips:"Brada ke hrudi, abysi nevytahoval krční páteř.",video:"https://www.youtube.com/results?search_query=hip+thrust+technika"},
+  "Farmer walk":{muscle:"Uchopová síla, trapézy, core",desc:"Funkční cvik pro rozvoj síly celého těla.",steps:["Zvedni závaží z podlahy.","Stůj vzpřímeně, ramena vzad.","Chůze na předepsanou vzdálenost.","Záda rovná, core aktivní."],tips:"Neotáčej se s trhnutím.",video:"https://www.youtube.com/results?search_query=farmer+walk+cvik"},
+  "Výpady vzad":{muscle:"Kvadricepsy, hýždě",desc:"Unilaterální cvik pro nohy.",steps:["Stůj vzpřímeně, ruce na bocích.","Velký krok dozadu.","Pokles – přední koleno nad patou.","Odtlač se a vrať do stoje."],tips:"Přední koleno nepřesahuje špičku.",video:"https://www.youtube.com/results?search_query=výpady+vzad+technika"},
+  "Kliky":{muscle:"Hrudník, triceps, ramena",desc:"Klasický cvik s vlastní vahou.",steps:["Ruce na šířku ramen.","Tělo v přímé linii.","Sniž hrudník k zemi.","Odtlač se zpět."],tips:"Lokty pod úhlem 45° k tělu.",video:"https://www.youtube.com/results?search_query=kliky+technika"},
+  "Veslování":{muscle:"Záda, biceps, ramena",desc:"Tahový cvik pro záda.",steps:["Opři se o lavičku, záda rovná.","Přitáhni jednoručku k boku – loket vysoko.","Lopatku stáhni k páteři.","Kontrolovaně spusť."],tips:"Pohyb zahajuj lopatkou, ne paží.",video:"https://www.youtube.com/results?search_query=veslování+jednoručkou+technika"},
+  "Glute bridge":{muscle:"Hýždě, hamstringy",desc:"Základní aktivační cvik pro hýžďové svaly.",steps:["Lehni na záda, chodidla na zemi.","Stáhni hýždě a zvedni boky.","Ramena, boky a kolena v přímce.","Drž 1–2 s, pak spusť."],tips:"Nevytlačuj boky příliš vysoko.",video:"https://www.youtube.com/results?search_query=glute+bridge+technika"},
+  "Dead bug":{muscle:"Hluboké svaly břicha (core)",desc:"Bezpečný cvik pro hluboký stabilizační systém.",steps:["Lehni na záda, paže ke stropu, kolena nad boky.","Přitlač záda k zemi.","Spusť pravou paži a levou nohu.","Vrať a zopakuj na druhou stranu."],tips:"Záda přitisknuta k zemi po celou dobu.",video:"https://www.youtube.com/results?search_query=dead+bug+cvik"},
+  "Přítahy na hrazdě nebo kladce":{muscle:"Záda (lat), biceps",desc:"Král tahových cviků pro záda.",steps:["Uchop hrazdu na šířku ramen nebo širší.","Začni tahem lopatek dolů.","Přitáhni hrudník k hrazdě.","Kontrolovaně zpět do visu."],tips:"Zahajuj stažením lopatek, ne paží.",video:"https://www.youtube.com/results?search_query=přítahy+na+hrazdě+technika"},
+  "Ramena push press":{muscle:"Ramena, triceps, core",desc:"Dynamická varianta tlaku nad hlavu.",steps:["Závaží v úrovni ramen.","Mírně pokrč kolena a prudce propni nahoru.","Dokončit pohyb silou paží.","Kontrolovaně vrať."],tips:"Impuls z nohou je malý – není to dřep.",video:"https://www.youtube.com/results?search_query=push+press+technika"},
+  "Triceps dips":{muscle:"Triceps, hrudník",desc:"Cvik s vlastní vahou pro triceps.",steps:["Ruce za tělo na lavičce, nohy napnuté.","Pokrč lokty a sniž tělo.","Lokty jdou rovně dozadu.","Vrať nahoru silou tricepsu."],tips:"Čím jsou nohy dál, tím je cvik těžší.",video:"https://www.youtube.com/results?search_query=triceps+dips+lavička"},
+  "Biceps zdvih":{muscle:"Biceps",desc:"Izolovaný cvik pro biceps.",steps:["Stůj vzpřímeně, jednoručky u těla.","Pokrč lokty a zdvihni závaží.","Krátce drž v horní poloze.","Kontrolovaně spusť."],tips:"Loket pevně u těla. Pohyb jen v lokti.",video:"https://www.youtube.com/results?search_query=biceps+curl+technika"},
+  "Mrtvý tah":{muscle:"Celý zadní řetězec",desc:"Jeden z nejsilnějších cviků vůbec.",steps:["Chodidla na šířku boků, osa nad špičkami.","Dřepni k ose, záda rovná, hrudník vytažený.","Tahem chodidel do země zvedni osu.","Propni kyčle a kolena zároveň.","Spusť zpět na zem."],tips:"Záda nikdy ohnutá. Neutrální postavení = bezpečnost.",video:"https://www.youtube.com/results?search_query=mrtvý+tah+technika"},
+  "Dřep":{muscle:"Kvadricepsy, hýždě, celé tělo",desc:"Král cviků. Základ silového tréninku.",steps:["Osa na trapézech, úchop širší než ramena.","Chodidla na šířku ramen, špičky ven.","Sniž tělo – kolena sledují špičky.","Stehna rovnoběžně nebo níže.","Odtlač se nahoru."],tips:"Hrudník vzpřímený, záda neutrální.",video:"https://www.youtube.com/results?search_query=dřep+s+osou+technika"},
+  "Výpady":{muscle:"Kvadricepsy, hýždě",desc:"Unilaterální cvik pro nohy.",steps:["Velký krok vpřed.","Sniž zadní koleno k zemi.","Přední koleno max. nad patou.","Odtlač se do stoje."],tips:"Zahajuj pohyb z kyčle, ne z kolena.",video:"https://www.youtube.com/results?search_query=výpady+technika"},
+  "Lýtka":{muscle:"Lýtkové svaly",desc:"Izolovaný cvik pro lýtkové svaly.",steps:["Stůj na hraně schůdku.","Zdvihni se na špičky – plný rozsah.","V horní poloze drž 1 s.","Spusť patu dolů."],tips:"Pomalé tempo = lepší procítění svalu.",video:"https://www.youtube.com/results?search_query=lýtka+cvik+technika"},
+  "Incline bench":{muscle:"Horní hrudník, ramena",desc:"Bench press na šikmé lavičce.",steps:["Nastav lavičku na 30–45°.","Uchop osu na šířku ramen.","Spusť na horní hrudník.","Vytlač osu nahoru."],tips:"Vyšší sklon = více ramena, méně hrudník.",video:"https://www.youtube.com/results?search_query=incline+bench+press+technika"},
+  "Lateral raises":{muscle:"Boční část deltového svalu",desc:"Izolovaný cvik pro šíři ramen.",steps:["Stůj vzpřímeně, jednoručky po bocích.","Zdvihni paže do strany do výšky ramen.","Dlaně směřují dolů.","Kontrolovaně spusť."],tips:"Malý palec mírně dolů = lepší aktivace deltu.",video:"https://www.youtube.com/results?search_query=lateral+raises+technika"},
+  "Triceps":{muscle:"Triceps",desc:"Izolovaný cvik pro triceps.",steps:["Stůj u kladky, uchopi provaz.","Propínej lokty dolů.","Lokte zůstávají u těla.","Kontrolovaně vrať."],tips:"Loket je pevný bod – pohyb jen z předloktí.",video:"https://www.youtube.com/results?search_query=triceps+kladka+technika"},
+  "Biceps":{muscle:"Biceps",desc:"Izolovaný cvik pro biceps.",steps:["Stoj nebo sed, jednoručky u těla.","Flexí lokte zdvihni závaží.","Kontrolovaně spusť."],tips:"Nesupinuj příliš v horní poloze.",video:"https://www.youtube.com/results?search_query=biceps+curl+technika"},
+  "Zadní dřep":{muscle:"Kvadricepsy, hýždě, hamstringy",desc:"Dřep s osou na zádech.",steps:["Osa na trapézech, nohy na šířku ramen.","Pokrč kolena a sniž boky.","Záda rovná, hrudník vzpřímený.","Propni nohy do stoje."],tips:"Váha rovnoměrně přes celé chodidlo.",video:"https://www.youtube.com/results?search_query=zadní+dřep+technika"},
+  "Hamstringy":{muscle:"Hamstringy",desc:"Izolovaný cvik pro hamstringy.",steps:["Lehni do přístroje, kotníky pod váleček.","Pokrč kolena a přitáhni váleček.","Krátce drž.","Kontrolovaně vrať."],tips:"Boky netlačí do lavičky – jen nohy pracují.",video:"https://www.youtube.com/results?search_query=leg+curl+hamstringy"}
+}
+
+function buildDefaultWeeks(n){
+  const PA=[
+    {title:"Den A",sub:"Celé tělo 1",exercises:[{name:"Dřep s vlastní vahou",sets:"3×12"},{name:"Bench press / kliky na vyvýšení",sets:"3×10"},{name:"Přítahy TRX nebo posilovací gumy",sets:"3×12"},{name:"Rumunský mrtvý tah",sets:"3×10"},{name:"Plank",sets:"3×30–40 s"}]},
+    {title:"Den B",sub:"Celé tělo 2",exercises:[{name:"Leg press",sets:"3×12"},{name:"Tlak nad hlavu s jednoručkami",sets:"3×10"},{name:"Stahování kladky",sets:"3×12"},{name:"Hip thrust",sets:"3×12"},{name:"Farmer walk",sets:"3×40 m"}]},
+    {title:"Den C",sub:"Celé tělo 3",exercises:[{name:"Výpady vzad",sets:"3×10 / nohu"},{name:"Kliky",sets:"3×max"},{name:"Veslování",sets:"3×12"},{name:"Glute bridge",sets:"3×15"},{name:"Dead bug",sets:"3×12"}]}
+  ];
+  const PB=[
+    {title:"Den 1",sub:"Horní část těla",exercises:[{name:"Bench press",sets:"4×8"},{name:"Přítahy na hrazdě nebo kladce",sets:"4×8–10"},{name:"Ramena push press",sets:"3×8"},{name:"Triceps dips",sets:"3×10"},{name:"Biceps zdvih",sets:"3×12"}]},
+    {title:"Den 2",sub:"Dolní část těla",exercises:[{name:"Mrtvý tah",sets:"4×6"},{name:"Dřep",sets:"4×8"},{name:"Výpady",sets:"3×12"},{name:"Lýtka",sets:"3×15"}]},
+    {title:"Den 3",sub:"Horní část 2",exercises:[{name:"Incline bench",sets:"4×8"},{name:"Veslování",sets:"4×10"},{name:"Lateral raises",sets:"3×12"},{name:"Triceps",sets:"3×12"},{name:"Biceps",sets:"3×12"}]},
+    {title:"Den 4",sub:"Dolní část 2",exercises:[{name:"Hip thrust",sets:"4×10"},{name:"Leg press",sets:"3×12"},{name:"Zadní dřep",sets:"3×8"},{name:"Hamstringy",sets:"3×12"}]}
+  ];
+  const PC=[
+    {title:"Den 1",sub:"Horní část – supersety",exercises:[{name:"Bench press",sets:"5×5"},{name:"Přítahy na hrazdě nebo kladce",sets:"4×8"},{name:"Incline bench",sets:"4×8"},{name:"Veslování",sets:"4×10"},{name:"Lateral raises",sets:"3×12"}]},
+    {title:"Den 2",sub:"Dolní část – supersety",exercises:[{name:"Dřep",sets:"5×5"},{name:"Mrtvý tah",sets:"4×4"},{name:"Hip thrust",sets:"4×10"},{name:"Výpady",sets:"3×12"},{name:"Hamstringy",sets:"3×12"}]},
+    {title:"Den 3",sub:"Horní část 2",exercises:[{name:"Ramena push press",sets:"4×8"},{name:"Triceps dips",sets:"4×10"},{name:"Biceps zdvih",sets:"3×12"},{name:"Triceps",sets:"3×12"},{name:"Plank",sets:"3×45 s"}]},
+    {title:"Den 4",sub:"Dolní část 2",exercises:[{name:"Zadní dřep",sets:"4×6"},{name:"Leg press",sets:"3×12"},{name:"Lýtka",sets:"3×15"},{name:"Glute bridge",sets:"3×15"}]}
+  ];
+  const EA=[{title:"Chůze",text:"3–5× týdně, 30–60 min. Ideálně 8 000–12 000 kroků."},{title:"Stres management",text:"10 min protahování denně. 1× týdně sauna nebo dechová cvičení."}];
+  const EB=[{title:"Kardio",text:"2× týdně 30–40 min rychlá chůze. 1× volné aktivní cardio."}];
+  const EC=[{title:"Kardio 3× týdně",text:"1× intervaly 10–12 min. 2× střední intenzita."}];
+  const p1=Math.min(4,Math.round(n*0.25)),p2=Math.min(n-p1,Math.round(n*0.5));
+  const cl=o=>JSON.parse(JSON.stringify(o));
+  return Array.from({length:n},(_,i)=>{
+    const w=i+1;
+    let days,extras,phaseName;
+    if(w<=p1){days=cl(PA);extras=cl(EA);phaseName='Začáteční adaptace';}
+    else if(w<=p1+p2){days=cl(PB);extras=cl(EB);phaseName='Budování síly';}
+    else{days=cl(PC);extras=cl(EC);phaseName='Formování postavy';}
+    return{weekNum:w,phaseName,days,extras};
+  });
+}
+
+function buildEmptyWeeks(n){
+  return Array.from({length:n},(_,i)=>({weekNum:i+1,phaseName:'Fáze 1',days:[{title:'Den A',sub:'Trénink',exercises:[{name:'Cvik 1',sets:'3x10'}]}],extras:[]}));
+}
+
+function loadWeights(pid){return JSON.parse(localStorage.getItem('ft_weights_'+pid)||'{}')}
+function saveWeights(pid,w){localStorage.setItem('ft_weights_'+pid,JSON.stringify(w))}
+
+let projects=loadProjects(),allState=loadState(),currentProjId=null,currentWeekIdx=0,viewingWeekIdx=0,openDays={},sbTab='weeks',mainTab='training';
+
+function sk(pid,w,d){return pid+'_w'+w+'_d'+d}
+function ek(pid,w,d,e){return pid+'_w'+w+'_d'+d+'_e'+e}
+function getState(pid){return allState[pid]||{}}
+function setState(pid,st){allState[pid]=st;saveStateAll(allState)}
+
+function weekPct(pid,weeks,wi){
+  const st=getState(pid),week=weeks[wi];
+  let total=0,done=0;
+  week.days.forEach((day,di)=>day.exercises.forEach((_,ei)=>{total++;if(st[ek(pid,wi,di,ei)])done++;}));
+  return total?Math.round(done/total*100):0;
+}
+
+// Weight key: pid_w_d_ei
+function wk(pid,w,d,ei,si){return 'w_'+pid+'_'+w+'_'+d+'_'+ei+'_s'+(si||0)}
+function getWeight(pid,wi,di,ei,si){const ws=loadWeights(pid);return ws[wk(pid,wi,di,ei,si)]||''}
+function setWeight(pid,wi,di,ei,si,val){const ws=loadWeights(pid);ws[wk(pid,wi,di,ei,si)]=val;saveWeights(pid,ws)}
+// Get last weight used for same exercise name
+function getLastWeight(pid,exName,currentWi){
+  const ws=loadWeights(pid);
+  const proj=projects.find(p=>p.id===pid);
+  if(!proj)return '';
+  for(let wi=currentWi-1;wi>=0;wi--){
+    const week=proj.weeks[wi];
+    for(let di=0;di<week.days.length;di++){
+      for(let ei=0;ei<week.days[di].exercises.length;ei++){
+        if(week.days[di].exercises[ei].name===exName){
+          const v=ws[wk(pid,wi,di,ei,0)]||ws[wk(pid,wi,di,ei,1)]||ws[wk(pid,wi,di,ei,2)]||ws[wk(pid,wi,di,ei,3)];
+          if(v)return v;
+        }
+      }
+    }
+  }
+  return '';
+}
+
+
+// Which exercises use weights (have sets like 3×12, 4×8 etc, not distance/hold)
+function usesWeight(ex){
+  const info=EX_INFO[ex.name]||{};
+  if(info.isHold)return false;
+  if(/m$|km$|max$/i.test(ex.sets))return false;
+  return /\d+[×x]\d/i.test(ex.sets);
+}
+
+
+
+// ── Storage ────────────────────────────────────────────────────────────────
+function loadProjects(){return JSON.parse(localStorage.getItem('ft_projects')||'[]')}
+function saveProjects(p){localStorage.setItem('ft_projects',JSON.stringify(p))}
+function loadState(){return JSON.parse(localStorage.getItem('ft_state3')||'{}')}
+function saveStateAll(s){localStorage.setItem('ft_state3',JSON.stringify(s))}
+function loadGoals(pid){return JSON.parse(localStorage.getItem('ft_goals_'+pid)||'{"trainTarget":3,"kgTarget":5000,"note":""}')}
+function saveGoals(pid,g){localStorage.setItem('ft_goals_'+pid,JSON.stringify(g))}
+
+let projects=loadProjects(), allState=loadState();
+let currentProjId=null, currentWeekIdx=0, currentDayIdx=0;
+
+function sk(pid,w,d){return pid+'_w'+w+'_d'+d}
+function ek(pid,w,d,e){return pid+'_w'+w+'_d'+d+'_e'+e}
+function getState(pid){return allState[pid]||{}}
+function setState(pid,st){allState[pid]=st;saveStateAll(allState)}
+
+function weekPct(pid,weeks,wi){
+  const st=getState(pid),week=weeks[wi];
+  let total=0,done=0;
+  week.days.forEach((day,di)=>day.exercises.forEach((_,ei)=>{total++;if(st[ek(pid,wi,di,ei)])done++;}));
+  return total?Math.round(done/total*100):0;
+}
+
+function dayPct(pid,wi,di){
+  const proj=projects.find(p=>p.id===pid);if(!proj)return 0;
+  const day=proj.weeks[wi].days[di];
+  const st=getState(pid);
+  const done=day.exercises.filter((_,ei)=>st[ek(pid,wi,di,ei)]).length;
+  return day.exercises.length?Math.round(done/day.exercises.length*100):0;
+}
+
+// ── Screen navigation ──────────────────────────────────────────────────────
+function goTo(screenId){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── Home ───────────────────────────────────────────────────────────────────
+function renderHome(){
+  projects=loadProjects();
+  const list=document.getElementById('projects-list');
+  if(!projects.length){
+    list.innerHTML='<div style="text-align:center;padding:40px 0;color:var(--text2);font-size:14px;line-height:1.8">Zatím žádné plány.<br>Přidej svůj první tréninkový plán.</div>';
+    return;
+  }
+  list.innerHTML=projects.map(p=>{
+    const tot=p.weeks.length;
+    const doneW=p.weeks.filter((_,wi)=>weekPct(p.id,p.weeks,wi)===100).length;
+    const totPct=Math.round(p.weeks.reduce((s,_,wi)=>s+weekPct(p.id,p.weeks,wi),0)/tot);
+    return `<div class="proj-card" onclick="openProject('${p.id}')">
+      <div class="proj-emoji">${p.emoji||'💪'}</div>
+      <div class="proj-info">
+        <div class="proj-name">${p.name}</div>
+        <div class="proj-meta">${tot} týdnů · ${doneW} splněno</div>
+        <div class="proj-prog-track"><div class="proj-prog-fill" style="width:${totPct}%"></div></div>
+      </div>
+      <button class="proj-edit-btn" onclick="event.stopPropagation();openEditPlan('${p.id}')">Upravit</button>
+    </div>`;
+  }).join('');
+}
+
+// ── Week list ──────────────────────────────────────────────────────────────
+function openProject(pid){
+  currentProjId=pid;currentWeekIdx=0;
+  const proj=projects.find(p=>p.id===pid);
+  document.getElementById('weeks-screen-title').textContent=proj.name;
+  renderWeekScreen();
+  goTo('s-weeks');
+}
+
+function renderWeekScreen(){
+  const proj=projects.find(p=>p.id===currentProjId);if(!proj)return;
+  const totW=proj.weeks.length;
+  const doneW=proj.weeks.filter((_,wi)=>weekPct(currentProjId,proj.weeks,wi)===100).length;
+  const totPct=Math.round(proj.weeks.reduce((s,_,wi)=>s+weekPct(currentProjId,proj.weeks,wi),0)/totW);
+  const thisWeekDays=proj.weeks[currentWeekIdx].days.filter((_,di)=>getState(currentProjId)[sk(currentProjId,currentWeekIdx,di)]).length;
+
+  document.getElementById('week-screen-top').innerHTML=`
+    <div class="overall-card">
+      <div class="oc-label">Celkový pokrok</div>
+      <div class="oc-row"><span class="oc-val">${doneW} / ${totW} týdnů</span><span class="oc-pct">${totPct}%</span></div>
+      <div class="prog-bar"><div class="prog-bar-fill" style="width:${totPct}%"></div></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:var(--green)">${doneW}</div><div class="stat-lbl">Týdnů splněno</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--blue)">${getTotalTrainings(currentProjId,proj.weeks)}</div><div class="stat-lbl">Tréninků celkem</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--amber)">${thisWeekDays}</div><div class="stat-lbl">Dny tento týden</div></div>
+    </div>`;
+
+  const phaseColors={'Začáteční adaptace':'var(--blue)','Budování síly':'var(--amber)','Formování postavy':'var(--green)'};
+  let lastPhase='';
+  let html='';
+  proj.weeks.forEach((w,wi)=>{
+    const pct=weekPct(currentProjId,proj.weeks,wi);
+    const isDone=pct===100,isCur=wi===currentWeekIdx;
+    if(w.phaseName!==lastPhase){
+      lastPhase=w.phaseName;
+      html+=`<div class="week-phase-label" style="padding:0 20px">${w.phaseName}</div>`;
+    }
+    const numClass=isDone?'done':isCur?'cur':'';
+    const numText=isDone?'✓':'W'+w.weekNum;
+    const col=phaseColors[w.phaseName]||'var(--green)';
+    const trainCount=w.days.filter((_,di)=>getState(currentProjId)[sk(currentProjId,wi,di)]).length;
+    html+=`<div class="week-item ${isCur?'current-week':''}" onclick="openWeek(${wi})" style="margin:0 16px 8px">
+      <div class="week-num ${numClass}" style="${isCur?'':''}color:${isDone?'var(--green)':isCur?'#000':'var(--text2)'}">${numText}</div>
+      <div class="week-info">
+        <div class="week-item-name">Týden ${w.weekNum}</div>
+        <div class="week-item-sub">${trainCount}/${w.days.length} tréninků · ${w.phaseName}</div>
+        <div class="week-item-bar"><div class="week-item-fill" style="width:${pct}%;background:${col}"></div></div>
+      </div>
+      <div class="week-item-pct" style="color:${isDone?col:'var(--text2)'}">${isDone?'✓':pct+'%'}</div>
+    </div>`;
+  });
+  document.getElementById('weeks-list').innerHTML=html;
+}
+
+function getTotalTrainings(pid,weeks){
+  const st=getState(pid);
+  let c=0;weeks.forEach((w,wi)=>w.days.forEach((_,di)=>{if(st[sk(pid,wi,di)])c++;}));return c;
+}
+
+function getTotalKg(pid,weeks){
+  let total=0;
+  weeks.forEach((w,wi)=>w.days.forEach((day,di)=>day.exercises.forEach((ex,ei)=>{
+    if(!usesWeight(ex))return;
+    const m=ex.sets.match(/(\d+)[×x](\d+)/i);
+    const sets=m?parseInt(m[1]):3,reps=m?parseInt(m[2]):10;
+    for(let si=0;si<sets;si++){
+      const v=parseFloat(getWeight(pid,wi,di,ei,si)||0);
+      if(v>0)total+=v*reps;
+    }
+  })));
+  return Math.round(total);
+}
+
+// ── Day list ───────────────────────────────────────────────────────────────
+function openWeek(wi){
+  currentWeekIdx=wi;
+  const proj=projects.find(p=>p.id===currentProjId);
+  const week=proj.weeks[wi];
+  document.getElementById('days-screen-title').textContent='Týden '+week.weekNum;
+  renderDayScreen();
+  goTo('s-days');
+}
+
+function renderDayScreen(){
+  const proj=projects.find(p=>p.id===currentProjId);if(!proj)return;
+  const week=proj.weeks[currentWeekIdx];
+  const st=getState(currentProjId);
+  const pct=weekPct(currentProjId,proj.weeks,currentWeekIdx);
+
+  document.getElementById('day-screen-top').innerHTML=`
+    <div style="padding:0 20px">
+      <div class="week-prog-row"><span class="week-prog-label">${week.phaseName}</span><span class="week-prog-pct">${pct}%</span></div>
+      <div class="prog-bar" style="margin-bottom:16px"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+
+  document.getElementById('days-list').innerHTML=week.days.map((day,di)=>{
+    const isDone=!!st[sk(currentProjId,currentWeekIdx,di)];
+    const doneEx=day.exercises.filter((_,ei)=>st[ek(currentProjId,currentWeekIdx,di,ei)]).length;
+    const dpct=day.exercises.length?Math.round(doneEx/day.exercises.length*100):0;
+    return `<div class="day-card ${isDone?'completed':''}" style="margin:0 16px 10px" onclick="openWorkout(${di})">
+      <div class="day-circle ${isDone?'done':''}" onclick="event.stopPropagation();toggleDayDone(${di})">
+        <svg viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg>
+      </div>
+      <div class="day-info">
+        <div class="day-name">${day.title}</div>
+        <div class="day-sub">${day.sub}</div>
+        <div class="day-prog-row">
+          <div class="day-prog-bar"><div class="day-prog-fill" style="width:${dpct}%"></div></div>
+          <span class="day-prog-txt">${doneEx}/${day.exercises.length} cviků</span>
+        </div>
+      </div>
+      <button class="start-day-btn" onclick="event.stopPropagation();openWorkout(${di})">▶ Start</button>
+    </div>`;
+  }).join('');
+
+  document.getElementById('extras-list').innerHTML = week.extras && week.extras.length ?
+    '<div class="section-title" style="padding-left:20px;padding-top:8px">Doplňkové aktivity</div>' +
+    week.extras.map(e=>`<div class="extra-card" style="margin:0 16px 8px"><div class="extra-title">${e.title}</div><div class="extra-text">${e.text}</div></div>`).join('') : '';
+}
+
+function toggleDayDone(di){
+  const proj=projects.find(p=>p.id===currentProjId);
+  const st={...getState(currentProjId)};
+  const k=sk(currentProjId,currentWeekIdx,di);
+  st[k]=!st[k];
+  proj.weeks[currentWeekIdx].days[di].exercises.forEach((_,ei)=>{st[ek(currentProjId,currentWeekIdx,di,ei)]=st[k];});
+  setState(currentProjId,st);
+  renderDayScreen();
+  renderWeekScreen();
+}
+
+// ── Workout screen ─────────────────────────────────────────────────────────
+let workoutTimerInterval=null, workoutSeconds=0, workoutRunning=false;
+
+function openWorkout(di){
+  currentDayIdx=di;
+  const proj=projects.find(p=>p.id===currentProjId);
+  const day=proj.weeks[currentWeekIdx].days[di];
+  document.getElementById('workout-screen-title').textContent=day.title+': '+day.sub;
+  startWorkoutTimer();
+  renderWorkout();
+  goTo('s-workout');
+}
+
+function startWorkoutTimer(){
+  workoutSeconds=0;workoutRunning=true;
+  clearInterval(workoutTimerInterval);
+  workoutTimerInterval=setInterval(()=>{if(workoutRunning){workoutSeconds++;updateWorkoutTimerDisplay();}},1000);
+}
+
+function stopWorkoutTimer(){
+  clearInterval(workoutTimerInterval);workoutRunning=false;
+}
+
+function toggleWorkoutTimer(){
+  workoutRunning=!workoutRunning;
+  const icon=document.getElementById('wt-pause-icon');
+  if(workoutRunning){
+    icon.innerHTML='<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+  } else {
+    icon.innerHTML='<polygon points="5,3 19,12 5,21"/>';
+  }
+}
+
+function updateWorkoutTimerDisplay(){
+  const h=Math.floor(workoutSeconds/3600),m=Math.floor((workoutSeconds%3600)/60),s=workoutSeconds%60;
+  document.getElementById('wt-time-display').textContent=
+    String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+function finishWorkout(){
+  stopWorkoutTimer();
+  goTo('s-days');
+  renderDayScreen();
+  renderWeekScreen();
+}
+
+function renderWorkout(){
+  const proj=projects.find(p=>p.id===currentProjId);if(!proj)return;
+  const day=proj.weeks[currentWeekIdx].days[currentDayIdx];
+  const st=getState(currentProjId);
+  const doneCount=day.exercises.filter((_,ei)=>st[ek(currentProjId,currentWeekIdx,currentDayIdx,ei)]).length;
+  const pct=day.exercises.length?Math.round(doneCount/day.exercises.length*100):0;
+  document.getElementById('workout-pct').textContent=pct+'%';
+  document.getElementById('workout-prog-fill').style.width=pct+'%';
+
+  document.getElementById('workout-exercises').innerHTML=day.exercises.map((ex,ei)=>{
+    const exDone=!!st[ek(currentProjId,currentWeekIdx,currentDayIdx,ei)];
+    const info=EX_INFO[ex.name]||{};
+    const isHold=!!info.isHold;
+    const hw=usesWeight(ex);
+    const setsM=ex.sets.match(/(\d+)[×x](\d+)/i);
+    const numSets=hw?(setsM?parseInt(setsM[1]):3):0;
+    const lastW=getLastWeight(currentProjId,ex.name,currentWeekIdx);
+    const esc=ex.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+
+    let seriesHtml='';
+    if(hw && numSets>0){
+      seriesHtml=`<div class="ex-series-grid">
+        ${Array.from({length:numSets},(_,si)=>{
+          const sv=getWeight(currentProjId,currentWeekIdx,currentDayIdx,ei,si);
+          return `<div class="series-cell">
+            <div class="series-cell-label">Série ${si+1}</div>
+            <input class="series-weight-input" type="number" min="0" max="999" step="0.5" value="${sv}" placeholder="${lastW||'—'}" onchange="onWeightChange(${currentWeekIdx},${currentDayIdx},${ei},${si},this.value)" onblur="onWeightChange(${currentWeekIdx},${currentDayIdx},${ei},${si},this.value)">
+            <div class="series-cell-unit">kg</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+
+    const holdHtml=isHold?`<div class="hold-row">
+      <button class="hold-timer-btn" onclick="openHold('${esc}','${ex.sets}')">⏱ Spustit odpočet ${info.holdSeconds||35}s</button>
+      <button class="hold-info-btn" onclick="openInfo('${esc}')">?</button>
+    </div>`:``;
+
+    return `<div class="ex-workout-row" style="margin:0 16px 10px">
+      <div class="ex-w-header">
+        <div class="ex-icon-circle">${getExIcon(ex.name)}</div>
+        <div class="ex-w-info">
+          <div class="ex-w-name">${ex.name}</div>
+          <div class="ex-w-sets">${ex.sets}</div>
+        </div>
+        <div class="ex-w-check ${exDone?'done':''}" onclick="toggleEx(${ei})">
+          <svg viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg>
+        </div>
+      </div>
+      ${seriesHtml}
+      ${!isHold?`<button class="serie-done-btn ${exDone?'done-state':''}" onclick="onSerieDone(${ei})">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+        Série hotová – spustit odpočinek
+      </button>`:''}
+      ${!isHold?`<button class="hold-info-btn" style="width:100%;margin-top:6px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:12px;padding:7px;font-family:var(--font);cursor:pointer" onclick="openInfo('${esc}')">Jak na to?</button>`:''}
+      ${holdHtml}
+    </div>`;
+  }).join('');
+}
+
+function toggleEx(ei){
+  const proj=projects.find(p=>p.id===currentProjId);
+  const st={...getState(currentProjId)};
+  const k=ek(currentProjId,currentWeekIdx,currentDayIdx,ei);
+  st[k]=!st[k];
+  const day=proj.weeks[currentWeekIdx].days[currentDayIdx];
+  st[sk(currentProjId,currentWeekIdx,currentDayIdx)]=day.exercises.every((_,i)=>st[ek(currentProjId,currentWeekIdx,currentDayIdx,i)]);
+  setState(currentProjId,st);
+  renderWorkout();
+}
+
+function onSerieDone(ei){
+  // mark done and open rest
+  const proj=projects.find(p=>p.id===currentProjId);
+  const st={...getState(currentProjId)};
+  st[ek(currentProjId,currentWeekIdx,currentDayIdx,ei)]=true;
+  const day=proj.weeks[currentWeekIdx].days[currentDayIdx];
+  st[sk(currentProjId,currentWeekIdx,currentDayIdx)]=day.exercises.every((_,i)=>st[ek(currentProjId,currentWeekIdx,currentDayIdx,i)]);
+  setState(currentProjId,st);
+  openRest();
+  renderWorkout();
+}
+
+function onWeightChange(wi,di,ei,si,val){
+  setWeight(currentProjId,wi,di,ei,si,val.toString().trim());
+}
+
+// ── Dashboard ──────────────────────────────────────────────────────────────
+let dashTab='overview';
+
+function showDashboard(){
+  renderDashboard();
+  goTo('s-dashboard');
+}
+
+function setDashTab(t){
+  dashTab=t;
+  document.getElementById('dt-overview').classList.toggle('active',t==='overview');
+  document.getElementById('dt-goals').classList.toggle('active',t==='goals');
+  renderDashboard();
+}
+
+function renderDashboard(){
+  if(!projects.length){
+    document.getElementById('dashboard-content').innerHTML='<div style="text-align:center;padding:40px 20px;color:var(--text2)">Nejdříve vytvoř tréninkový plán.</div>';
+    return;
+  }
+  // Use first/current project
+  const proj=projects.find(p=>p.id===currentProjId)||projects[0];
+  if(!currentProjId)currentProjId=proj.id;
+
+  if(dashTab==='overview'){
+    const doneW=proj.weeks.filter((_,wi)=>weekPct(proj.id,proj.weeks,wi)===100).length;
+    const totalT=getTotalTrainings(proj.id,proj.weeks);
+    const totalKg=getTotalKg(proj.id,proj.weeks);
+
+    const actGrid=proj.weeks.map((_,wi)=>{
+      const pct=weekPct(proj.id,proj.weeks,wi);
+      const isCur=wi===currentWeekIdx&&proj.id===currentProjId;
+      const cls=isCur?'active':pct===100?'done':pct>0?'partial':'';
+      return `<div class="act-cell ${cls}" onclick="openProject('${proj.id}');openWeek(${wi})" title="Týden ${wi+1}: ${pct}%"></div>`;
+    }).join('');
+    const actLabels=proj.weeks.map((_,wi)=>`<div class="act-lbl">W${wi+1}</div>`).join('');
+
+    document.getElementById('dashboard-content').innerHTML=`
+      <div class="dash-section">
+        <div class="dash-stat-grid">
+          <div class="dash-stat"><div class="dash-stat-val" style="color:var(--green)">${doneW}</div><div class="dash-stat-lbl">Týdnů splněno</div></div>
+          <div class="dash-stat"><div class="dash-stat-val" style="color:var(--blue)">${totalT}</div><div class="dash-stat-lbl">Tréninků</div></div>
+          <div class="dash-stat"><div class="dash-stat-val" style="color:var(--amber)">${totalKg>=1000?(totalKg/1000).toFixed(1)+'k':totalKg}</div><div class="dash-stat-lbl">Kg zdviženo</div></div>
+        </div>
+      </div>
+      <div class="dash-section">
+        <div class="dash-section-title">Aktivita – ${proj.name}</div>
+        <div class="activity-grid">${actGrid}</div>
+        <div class="act-labels">${actLabels}</div>
+      </div>`;
+  } else {
+    const goals=loadGoals(proj.id);
+    const thisWeekT=proj.weeks[currentWeekIdx]?proj.weeks[currentWeekIdx].days.filter((_,di)=>getState(proj.id)[sk(proj.id,currentWeekIdx,di)]).length:0;
+    const totalKg=getTotalKg(proj.id,proj.weeks);
+    const trainPct=Math.min(100,Math.round(thisWeekT/goals.trainTarget*100));
+    const kgPct=Math.min(100,Math.round(totalKg/goals.kgTarget*100));
+
+    document.getElementById('dashboard-content').innerHTML=`
+      <div class="dash-section">
+        <div class="goal-card">
+          <div class="goal-header"><span class="goal-name">Tréninky tento týden</span><span class="goal-val">${thisWeekT} / ${goals.trainTarget}</span></div>
+          <div class="goal-bar"><div class="goal-bar-fill" style="width:${trainPct}%;background:var(--blue)"></div></div>
+          <div class="goal-edit-row">
+            <span style="font-size:12px;color:var(--text2)">Cíl:</span>
+            <input class="goal-input" id="goal-train-inp" type="number" min="1" max="7" value="${goals.trainTarget}">
+            <span style="font-size:12px;color:var(--text2)">× týdně</span>
+            <button class="goal-save-btn" onclick="saveGoalField('${proj.id}','train')">Uložit</button>
+          </div>
+        </div>
+        <div class="goal-card">
+          <div class="goal-header"><span class="goal-name">Celkem kg zdviženo</span><span class="goal-val">${totalKg.toLocaleString()} / ${goals.kgTarget.toLocaleString()}</span></div>
+          <div class="goal-bar"><div class="goal-bar-fill" style="width:${kgPct}%;background:var(--amber)"></div></div>
+          <div class="goal-edit-row">
+            <span style="font-size:12px;color:var(--text2)">Cíl:</span>
+            <input class="goal-input" id="goal-kg-inp" type="number" min="100" value="${goals.kgTarget}" style="width:80px">
+            <span style="font-size:12px;color:var(--text2)">kg</span>
+            <button class="goal-save-btn" onclick="saveGoalField('${proj.id}','kg')">Uložit</button>
+          </div>
+        </div>
+        <div class="goal-card">
+          <div class="goal-header"><span class="goal-name">Poznámka / motivace</span></div>
+          <textarea class="goal-note" id="goal-note-ta" placeholder="Napiš si cíl nebo motivaci..." onblur="saveGoalNote('${proj.id}')">${goals.note||''}</textarea>
+        </div>
+      </div>`;
+  }
+}
+
+function saveGoalField(pid,type){
+  const goals=loadGoals(pid);
+  if(type==='train'){const v=parseInt(document.getElementById('goal-train-inp').value);if(v>0)goals.trainTarget=v;}
+  if(type==='kg'){const v=parseInt(document.getElementById('goal-kg-inp').value);if(v>0)goals.kgTarget=v;}
+  saveGoals(pid,goals);renderDashboard();
+}
+function saveGoalNote(pid){
+  const goals=loadGoals(pid);
+  const el=document.getElementById('goal-note-ta');if(el)goals.note=el.value;
+  saveGoals(pid,goals);
+}
+
+// ── New project ────────────────────────────────────────────────────────────
+let selectedEmoji='💪';
+function openNewProject(){
+  selectedEmoji='💪';
+  const ni=document.getElementById('proj-name-input');
+  if(ni)ni.value='';
+  const wi=document.getElementById('proj-weeks-input');
+  if(wi)wi.value='16';
+  const ti=document.getElementById('proj-template');
+  if(ti)ti.value='default';
+  const btn=document.getElementById('create-proj-btn');
+  if(btn)btn.disabled=true;
+  document.querySelectorAll('.emoji-opt').forEach((s,i)=>s.classList.toggle('selected',i===0));
+  document.getElementById('bs-new-project').classList.add('visible');
+}
+function closeNewProject(e){if(!e||e.target===document.getElementById('bs-new-project'))document.getElementById('bs-new-project').classList.remove('visible');}
+function selectEmoji(el){document.querySelectorAll('.emoji-opt').forEach(s=>s.classList.remove('selected'));el.classList.add('selected');selectedEmoji=el.textContent;}
+// Input listener set via oninput attribute in HTML
+
+function createProject(){
+  const name=document.getElementById('proj-name-input').value.trim();if(!name)return;
+  const totalWeeks=parseInt(document.getElementById('proj-weeks-input').value)||16;
+  const template=document.getElementById('proj-template').value;
+  const weeks=template==='empty'?buildEmptyWeeks(totalWeeks):buildDefaultWeeks(totalWeeks);
+  const proj={id:'proj_'+Date.now(),name,emoji:selectedEmoji,weeks,createdAt:new Date().toISOString()};
+  projects=loadProjects();projects.push(proj);saveProjects(projects);
+  closeNewProject();renderHome();
+}
+
+function buildEmptyWeeks(n){
+  return Array.from({length:n},(_,i)=>({weekNum:i+1,phaseName:'Fáze 1',days:[{title:'Den A',sub:'Trénink',exercises:[{name:'Cvik 1',sets:'3x10'}]}],extras:[]}));
+}
+
+// ── Plan editor ────────────────────────────────────────────────────────────
+let editProjId=null,editWeekIdx=0,epDraft=null;
+
+function openEditPlan(pid){
+  editProjId=pid;editWeekIdx=0;
+  const proj=projects.find(p=>p.id===pid);
+  document.getElementById('edit-plan-title').textContent='Upravit: '+proj.name;
+  loadEpWeek(0);
+  document.getElementById('bs-edit-plan').classList.add('visible');
+}
+function closeEditPlan(e){if(!e||e.target===document.getElementById('bs-edit-plan'))document.getElementById('bs-edit-plan').classList.remove('visible');}
+
+function loadEpWeek(wi){
+  editWeekIdx=wi;
+  const proj=projects.find(p=>p.id===editProjId);
+  epDraft=JSON.parse(JSON.stringify(proj.weeks[wi]));
+  document.getElementById('ep-week-label').textContent='Týden '+proj.weeks[wi].weekNum+' / '+proj.weeks.length;
+  document.getElementById('ep-phase-name').value=proj.weeks[wi].phaseName||'';
+  document.getElementById('ep-prev').disabled=wi===0;
+  document.getElementById('ep-next').disabled=wi===proj.weeks.length-1;
+  renderEpDays();
+}
+
+function epNavWeek(dir){saveEpDraftToProj();loadEpWeek(editWeekIdx+dir);}
+function escH(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function renderEpDays(){
+  document.getElementById('ep-days-container').innerHTML=epDraft.days.map((day,di)=>`
+    <div class="ep-day">
+      <div class="ep-day-header">
+        <input class="form-input" style="flex:1;font-size:13px;padding:8px 10px" value="${escH(day.title)}" placeholder="Den A" oninput="epDraft.days[${di}].title=this.value">
+        <input class="form-input" style="flex:2;font-size:13px;padding:8px 10px" value="${escH(day.sub)}" placeholder="Celé tělo..." oninput="epDraft.days[${di}].sub=this.value">
+        <button class="ep-day-remove" onclick="epDraft.days.splice(${di},1);renderEpDays()">✕</button>
+      </div>
+      ${day.exercises.map((ex,ei)=>`
+        <div class="ep-ex-row">
+          <input class="form-input" style="flex:2;font-size:12px;padding:7px 9px" value="${escH(ex.name)}" placeholder="Název cviku" oninput="epDraft.days[${di}].exercises[${ei}].name=this.value">
+          <input class="form-input" style="width:68px;font-size:12px;padding:7px 9px;font-family:monospace" value="${escH(ex.sets)}" placeholder="3x12" oninput="epDraft.days[${di}].exercises[${ei}].sets=this.value">
+          <button class="ep-ex-remove" onclick="epDraft.days[${di}].exercises.splice(${ei},1);renderEpDays()">✕</button>
+        </div>`).join('')}
+      <button class="ep-add-btn" onclick="epDraft.days[${di}].exercises.push({name:'',sets:'3x10'});renderEpDays()">+ přidat cvik</button>
+    </div>`).join('');
+}
+
+function saveEpDraftToProj(){
+  epDraft.phaseName=document.getElementById('ep-phase-name').value||'Fáze 1';
+  const proj=projects.find(p=>p.id===editProjId);
+  proj.weeks[editWeekIdx]=JSON.parse(JSON.stringify(epDraft));
+}
+
+function saveEditPlan(){
+  saveEpDraftToProj();saveProjects(projects);
+  if(currentProjId===editProjId){renderWeekScreen();renderDayScreen();}
+  const btn=document.querySelector('#bs-edit-plan .bs-btn.primary');
+  btn.textContent='✓ Uloženo';setTimeout(()=>btn.textContent='Uložit týden',1500);
+}
+
+// ── Settings ───────────────────────────────────────────────────────────────
+function openSettings(){goTo('s-settings');}
+function clearAllData(){
+  if(confirm('Opravdu smazat všechna data?')){
+    Object.keys(localStorage).filter(k=>k.startsWith('ft_')).forEach(k=>localStorage.removeItem(k));
+    projects=[];allState={};currentProjId=null;
+    renderHome();goTo('s-home');
+  }
+}
+
+// ── Rest timer ─────────────────────────────────────────────────────────────
+const REST_CIRCUM=2*Math.PI*78;
+let restDur=90,restRemain=90,restRunning=false,restInterval=null;
+function openRest(){document.getElementById('rest-overlay').classList.add('visible');resetRest();toggleRest();}
+function closeRest(){clearInterval(restInterval);restRunning=false;document.getElementById('rest-overlay').classList.remove('visible');}
+function setRestDur(s){
+  restDur=s;restRemain=s;restRunning=false;clearInterval(restInterval);
+  document.querySelectorAll('.rest-preset-btn').forEach(b=>b.classList.toggle('active',
+    (s===60&&b.textContent==='60s')||(s===90&&b.textContent==='90s')||(s===120&&b.textContent==='2 min')||(s===180&&b.textContent==='3 min')));
+  document.getElementById('rest-play-btn').textContent='▶ Start';
+  updateRestDisplay();
+}
+function toggleRest(){
+  if(restRunning){clearInterval(restInterval);restRunning=false;document.getElementById('rest-play-btn').textContent='▶ Start';}
+  else{
+    if(restRemain<=0)restRemain=restDur;
+    restRunning=true;document.getElementById('rest-play-btn').textContent='⏸ Pauza';
+    restInterval=setInterval(()=>{
+      restRemain--;
+      if(restRemain<=0){restRemain=0;clearInterval(restInterval);restRunning=false;document.getElementById('rest-play-btn').textContent='▶ Start';if('vibrate'in navigator)navigator.vibrate([200,100,200]);}
+      updateRestDisplay();
+    },1000);
+  }
+}
+function resetRest(){clearInterval(restInterval);restRunning=false;restRemain=restDur;document.getElementById('rest-play-btn').textContent='▶ Start';updateRestDisplay();}
+function updateRestDisplay(){
+  const m=Math.floor(restRemain/60),s=restRemain%60;
+  document.getElementById('rest-display').textContent=m+':'+(s<10?'0':'')+s;
+  document.getElementById('rest-arc').style.strokeDashoffset=REST_CIRCUM*(1-(restDur>0?restRemain/restDur:0));
+  document.getElementById('rest-arc').classList.toggle('low',restRemain<=10&&restRemain>0);
+}
+
+// ── Hold timer ─────────────────────────────────────────────────────────────
+const HOLD_CIRCUM=2*Math.PI*73;
+let holdDur=35,holdRemain=35,holdRunning=false,holdInterval=null;
+function openHold(exName,setsText){
+  const info=EX_INFO[exName]||{};holdDur=info.holdSeconds||35;holdRemain=holdDur;holdRunning=false;clearInterval(holdInterval);
+  document.getElementById('hold-ex-name').textContent=exName;
+  document.getElementById('hold-ex-sub').textContent=setsText;
+  document.getElementById('hold-play-btn').textContent='▶ Start';
+  document.getElementById('hold-status').textContent='Stiskni start a drž pozici';
+  document.getElementById('hold-arc').classList.remove('done');
+  document.getElementById('hold-modal').classList.add('visible');
+  updateHoldDisplay();
+}
+function closeHold(){clearInterval(holdInterval);holdRunning=false;document.getElementById('hold-modal').classList.remove('visible');}
+function toggleHold(){
+  if(holdRunning){clearInterval(holdInterval);holdRunning=false;document.getElementById('hold-play-btn').textContent='▶ Pokračovat';document.getElementById('hold-status').textContent='Pozastaveno';}
+  else{
+    if(holdRemain<=0)holdRemain=holdDur;
+    holdRunning=true;document.getElementById('hold-play-btn').textContent='⏸ Pauza';document.getElementById('hold-status').textContent='Drž pozici! 💪';
+    holdInterval=setInterval(()=>{
+      holdRemain--;
+      if(holdRemain<=0){holdRemain=0;clearInterval(holdInterval);holdRunning=false;document.getElementById('hold-play-btn').textContent='✓ Hotovo!';document.getElementById('hold-status').textContent='Výborně! 🎉';document.getElementById('hold-arc').classList.add('done');if('vibrate'in navigator)navigator.vibrate([300,100,300]);}
+      updateHoldDisplay();
+    },1000);
+  }
+}
+function updateHoldDisplay(){
+  document.getElementById('hold-time').textContent=holdRemain;
+  document.getElementById('hold-arc').style.strokeDashoffset=HOLD_CIRCUM*(1-(holdDur>0?holdRemain/holdDur:0));
+}
+
+// ── Info sheet ─────────────────────────────────────────────────────────────
+function openInfo(exName){
+  const info=EX_INFO[exName];if(!info)return;
+  document.getElementById('info-name').textContent=exName;
+  document.getElementById('info-muscle').textContent=info.muscle||'';
+  document.getElementById('info-desc').textContent=info.desc||'';
+  document.getElementById('info-steps').innerHTML=(info.steps||[]).map((s,i)=>`<div class="info-step"><div class="info-step-num">${i+1}</div><span>${s}</span></div>`).join('');
+  const tip=document.getElementById('info-tip');tip.innerHTML=info.tips?'<strong>Tip:</strong> '+info.tips:'';tip.style.display=info.tips?'':'none';
+  const vid=document.getElementById('info-video');vid.href=info.video||'#';vid.style.display=info.video?'flex':'none';
+  document.getElementById('info-modal').classList.add('visible');
+}
+function closeInfo(e){if(!e||e.target===document.getElementById('info-modal'))document.getElementById('info-modal').classList.remove('visible');}
+
+
+// ── Původní plán z Word dokumentu ─────────────────────────────────────────
+function buildOriginalPlan(){
+  const cl = o => JSON.parse(JSON.stringify(o));
+
+  // FÁZE 1: Týden 1–4 (Začáteční adaptace – budování návyku)
+  const daysA = [
+    {title:"Den A",sub:"Celé tělo 1",exercises:[
+      {name:"Dřep s vlastní vahou",sets:"3×12"},
+      {name:"Bench press / kliky na vyvýšení",sets:"3×10"},
+      {name:"Přítahy TRX nebo posilovací gumy",sets:"3×12"},
+      {name:"Rumunský mrtvý tah",sets:"3×10"},
+      {name:"Plank",sets:"3×30–40 s"}
+    ]},
+    {title:"Den B",sub:"Celé tělo 2",exercises:[
+      {name:"Leg press",sets:"3×12"},
+      {name:"Tlak nad hlavu s jednoručkami",sets:"3×10"},
+      {name:"Stahování kladky",sets:"3×12"},
+      {name:"Hip thrust",sets:"3×12"},
+      {name:"Farmer walk",sets:"3×40 m"}
+    ]},
+    {title:"Den C",sub:"Celé tělo 3",exercises:[
+      {name:"Výpady vzad",sets:"3×10 / nohu"},
+      {name:"Kliky",sets:"3×max"},
+      {name:"Veslování",sets:"3×12"},
+      {name:"Glute bridge",sets:"3×15"},
+      {name:"Dead bug",sets:"3×12"}
+    ]}
+  ];
+  const extrasA = [
+    {title:"Chůze",text:"3–5× týdně, 30–60 min. Ideálně 8 000–12 000 kroků."},
+    {title:"Stres management",text:"10 min protahování denně. 1× týdně sauna nebo dechová cvičení."}
+  ];
+
+  // FÁZE 2: Týden 5–12 (Pokročilá fáze – budování síly a spalování tuku)
+  const daysB = [
+    {title:"Den 1",sub:"Horní část těla",exercises:[
+      {name:"Bench press",sets:"4×8"},
+      {name:"Přítahy na hrazdě nebo kladce",sets:"4×8–10"},
+      {name:"Ramena push press",sets:"3×8"},
+      {name:"Triceps dips",sets:"3×10"},
+      {name:"Biceps zdvih",sets:"3×12"}
+    ]},
+    {title:"Den 2",sub:"Dolní část těla",exercises:[
+      {name:"Mrtvý tah",sets:"4×6"},
+      {name:"Dřep",sets:"4×8"},
+      {name:"Výpady",sets:"3×12"},
+      {name:"Lýtka",sets:"3×15"}
+    ]},
+    {title:"Den 3",sub:"Horní část 2",exercises:[
+      {name:"Incline bench",sets:"4×8"},
+      {name:"Veslování",sets:"4×10"},
+      {name:"Lateral raises",sets:"3×12"},
+      {name:"Triceps",sets:"3×12"},
+      {name:"Biceps",sets:"3×12"}
+    ]},
+    {title:"Den 4",sub:"Dolní část 2",exercises:[
+      {name:"Hip thrust",sets:"4×10"},
+      {name:"Leg press",sets:"3×12"},
+      {name:"Zadní dřep",sets:"3×8"},
+      {name:"Hamstringy",sets:"3×12"}
+    ]}
+  ];
+  const extrasB = [
+    {title:"Kardio",text:"2× týdně 30–40 min rychlá chůze. 1× volné aktivní cardio (kolo, elipticál, trek)."}
+  ];
+
+  // FÁZE 3: Týden 13–16 (Finální fáze – formování postavy)
+  const daysC = [
+    {title:"Den 1",sub:"Horní část – supersety",exercises:[
+      {name:"Bench press",sets:"5×5"},
+      {name:"Přítahy na hrazdě nebo kladce",sets:"4×8"},
+      {name:"Incline bench",sets:"4×8"},
+      {name:"Veslování",sets:"4×10"},
+      {name:"Lateral raises",sets:"3×12"}
+    ]},
+    {title:"Den 2",sub:"Dolní část – supersety",exercises:[
+      {name:"Dřep",sets:"5×5"},
+      {name:"Mrtvý tah",sets:"4×4"},
+      {name:"Hip thrust",sets:"4×10"},
+      {name:"Výpady",sets:"3×12"},
+      {name:"Hamstringy",sets:"3×12"}
+    ]},
+    {title:"Den 3",sub:"Horní část 2",exercises:[
+      {name:"Ramena push press",sets:"4×8"},
+      {name:"Triceps dips",sets:"4×10"},
+      {name:"Biceps zdvih",sets:"3×12"},
+      {name:"Triceps",sets:"3×12"},
+      {name:"Plank",sets:"3×45 s"}
+    ]},
+    {title:"Den 4",sub:"Dolní část 2",exercises:[
+      {name:"Zadní dřep",sets:"4×6"},
+      {name:"Leg press",sets:"3×12"},
+      {name:"Lýtka",sets:"3×15"},
+      {name:"Glute bridge",sets:"3×15"}
+    ]}
+  ];
+  const extrasC = [
+    {title:"Kardio 3× týdně",text:"1× intervaly 10–12 min. 2× střední intenzita."}
+  ];
+
+  const weeks = [];
+  for(let w=1;w<=16;w++){
+    let days, extras, phaseName;
+    if(w<=4){
+      days=cl(daysA); extras=cl(extrasA); phaseName='Začáteční adaptace';
+    } else if(w<=12){
+      days=cl(daysB); extras=cl(extrasB); phaseName='Budování síly';
+    } else {
+      days=cl(daysC); extras=cl(extrasC); phaseName='Formování postavy';
+    }
+    weeks.push({weekNum:w, phaseName, days, extras});
+  }
+
+  return {
+    id: 'proj_original',
+    name: 'Silový plán 16 týdnů',
+    emoji: '💪',
+    weeks,
+    createdAt: new Date().toISOString()
+  };
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+if(projects.length===0){
+  // Pre-load the original 16-week plan from the uploaded Word document
+  const originalPlan = buildOriginalPlan();
+  projects.push(originalPlan);
+  saveProjects(projects);
+}
+renderHome();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+</script>
+</body>
+</html>
